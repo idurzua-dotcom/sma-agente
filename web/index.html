@@ -1,0 +1,267 @@
+<meta charset="utf-8">
+<title>Buscador hechos SMA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: herramienta de consulta para abogados/analistas ambientales
+   IDEA el listado de un registro público oficial: banda institucional verde, fichas regladas
+   PICTURE distribución viva de hechos por letra del Art. 35 y por clasificación, clicable para filtrar
+   COLOUR blanco; verde profundo #00463c en la banda; lima claro de apoyo; coral para gravísimas
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: banda con título+búsqueda y cifras; abajo filtros a la izquierda, distribución y resultados a la derecha. Teléfono: banda, distribución, filtros plegables, resultados */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#14201d,#e7efec);--mut:light-dark(#5b6b66,#9fb1ab);--rule:light-dark(#dfe6e3,#25322e);--soft:light-dark(#f3f7f5,#16201d);--band:light-dark(#00463c,#00352d);--lime:#e6f5c8;--coral:light-dark(#e2553f,#ff7a66);--amber:light-dark(#b7791f,#e0a84a);--green:light-dark(#0b7a62,#4cc7a4);--mark:light-dark(#e6f5c8,#2f4a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:26px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+h1{font:700 clamp(30px,4.2vw,46px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:#cfe3dc;margin:0;max-width:60ch}
+.figs{display:flex;gap:28px;flex-wrap:wrap}
+.fg b{display:block;font:700 clamp(26px,3vw,36px)/1 "Inter Tight",sans-serif;color:var(--lime);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fg span{font-size:13px;color:#cfe3dc}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:22px}
+.qrow input{width:100%;font:500 17px Inter,sans-serif;padding:13px 16px;border-radius:8px;border:2px solid transparent;background:#fff;color:#14201d}
+.qrow input:focus{outline:none;border-color:var(--lime)}
+.hint{font-size:13px;color:#cfe3dc;margin-top:8px}
+.hint code{background:rgba(255,255,255,.12);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.btn{font:600 14px Inter,sans-serif;border-radius:8px;padding:0 16px;min-height:44px;cursor:pointer;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.btn:hover{background:var(--soft)}
+.btn.lime{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.btn.lime:hover{filter:brightness(.95)}
+main.band{padding-block:26px 60px}
+.grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:32px;align-items:start}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+aside details>summary{display:none}
+.f{margin-bottom:16px}
+.f label,.f .lb{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+.f input,.f select{width:100%;font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--band)}
+.dist{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;padding-bottom:22px;border-bottom:1px solid var(--rule);margin-bottom:18px}
+h2{font:700 17px/1.2 "Inter Tight",sans-serif;margin:0 0 10px}
+.bars{display:grid;gap:3px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:4px 6px;border-radius:6px;cursor:pointer;min-height:30px}
+.bar:hover{background:var(--soft)}
+.bar.on{background:var(--mark)}
+.bar .k{font-weight:600;white-space:nowrap}
+.bar .t{position:relative;height:20px}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--green) 32%,var(--bg));border-radius:3px;min-width:2px}
+.bar .t em{position:absolute;left:8px;top:1px;font-style:normal;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 8px)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.bar.c0 .t i{background:color-mix(in srgb,var(--green) 32%,var(--bg))}.bar.c1 .t i{background:color-mix(in srgb,var(--amber) 38%,var(--bg))}.bar.c2 .t i{background:color-mix(in srgb,var(--coral) 38%,var(--bg))}
+.bar.dim .t i{opacity:.35}
+.lab{font-size:12.5px;color:var(--mut);margin:2px 0 0}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tools .count{font-weight:600;margin-right:auto}
+.tools select{font:14px Inter,sans-serif;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px}
+.msg{font-size:13px;color:var(--green)}
+.exp{border-top:1px solid var(--rule);padding:16px 0}
+.eh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.rol{font:700 17px "Inter Tight",sans-serif;white-space:nowrap}
+.est{font-size:12.5px;padding:1px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.est.san{background:color-mix(in srgb,var(--coral) 18%,var(--bg))}
+.est.cur{background:var(--mark)}
+.date{color:var(--mut);font-size:13px;white-space:nowrap}
+.tit{font-weight:600;margin-top:2px}
+.meta{color:var(--mut);font-size:13px}
+.hh{margin:10px 0 0;padding-left:14px;border-left:3px solid var(--rule)}
+.hh.c1{border-color:var(--amber)}.hh.c2{border-color:var(--coral)}.hh.c0{border-color:color-mix(in srgb,var(--green) 55%,var(--bg))}
+.hh p{margin:0 0 4px;max-width:80ch}
+.hh .d{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 14px}
+.hh .d b{color:var(--ink);font-weight:600}
+mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+.more{margin:16px 0}
+.empty{padding:40px 0;color:var(--mut)}
+.load{padding:40px 0;color:var(--mut)}
+.foot{font-size:13px;color:var(--mut);margin-top:30px;border-top:1px solid var(--rule);padding-top:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none;overflow:visible}aside details>summary{display:block;cursor:pointer;font-weight:600;padding:10px 0;list-style:none}aside details>summary::before{content:"+ "}aside details[open]>summary::before{content:"− "}.fbox{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.dist{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.qrow{grid-template-columns:minmax(0,1fr)}.fbox{grid-template-columns:minmax(0,1fr)}.figs{gap:18px}}
+</style>
+
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Hechos infraccionales SMA</h1>
+      <p class="sub">Procedimientos sancionatorios publicados en SNIFA, buscables por el texto de cada hecho, su infracción y su clasificación.</p>
+    </div>
+    <div class="figs">
+      <div class="fg"><b id="nH">…</b><span>hechos</span></div>
+      <div class="fg"><b id="nE">…</b><span>expedientes</span></div>
+      <div class="fg"><b id="nM">…</b><span>UTA en multas</span></div>
+    </div>
+  </div>
+  <form class="qrow" id="qf">
+    <input id="q" type="search" placeholder='Buscar en la descripción del hecho, ej: "presion sonora"|ruido nocturno' autocomplete="off">
+    <button class="btn lime" type="button" id="reset">Limpiar filtros</button>
+  </form>
+  <div class="hint">Espacio = todas las palabras · <code>|</code> = cualquiera · <code>"…"</code> = frase exacta · sin importar tildes ni mayúsculas. Ejemplos:
+    <a href="#" data-ex='"produccion maxima"|sobreprodu'>sobreproducción</a> ·
+    <a href="#" data-ex='aridos "sin contar"'>áridos sin RCA</a> ·
+    <a href="#" data-ex='olor|odor|olores'>olores</a> ·
+    <a href="#" data-ex='riles|"residuos liquidos"'>RILes</a></div>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+  <aside><details id="fd" open><summary>Filtros</summary><div class="fbox">
+    <div class="f"><label for="excl">Excluir palabras del hecho</label><input id="excl" placeholder="ej: elusión"></div>
+    <div class="f"><label for="ins">Instrumento infringido</label><input id="ins" placeholder="ej: NE:38/2011, RCA 123, DS 90"></div>
+    <div class="f"><label for="cat">Categoría</label><select id="cat"></select></div>
+    <div class="f"><label for="reg">Región</label><select id="reg"></select></div>
+    <div class="f"><label for="est">Estado del procedimiento</label><select id="est"></select></div>
+    <div class="f"><label for="san">Sanción</label><select id="san"></select></div>
+    <div class="f"><label for="tit">Titular o unidad fiscalizable</label><input id="tit" placeholder="ej: Codelco"></div>
+    <div class="f"><span class="lb">Año de inicio</span><div class="two"><input id="y1" type="number" inputmode="numeric" placeholder="desde" aria-label="Año desde"><input id="y2" type="number" inputmode="numeric" placeholder="hasta" aria-label="Año hasta"></div></div>
+    <div class="f"><label for="mm">Multa mínima por hecho (UTA)</label><input id="mm" type="number" min="0" inputmode="decimal" placeholder="0"></div>
+    <div class="f"><label class="chk"><input type="checkbox" id="cm"> Solo hechos con multa</label></div>
+  </div></details></aside>
+
+  <section>
+    <div class="dist">
+      <div><h2>Por infracción (Art. 35 LOSMA)</h2><div class="bars" id="dL"></div><p class="lab">Clic para filtrar por una o varias letras.</p></div>
+      <div><h2>Por clasificación (Art. 36)</h2><div class="bars" id="dC"></div></div>
+    </div>
+    <div class="tools">
+      <span class="count" id="cnt"></span>
+      <select id="ord" aria-label="Orden"><option value="f">Más recientes</option><option value="m">Mayor multa</option><option value="h">Más hechos</option></select>
+      <button class="btn" id="cp" type="button">Copiar resultados para Excel</button>
+      <span class="msg" id="msg" role="status"></span>
+    </div>
+    <div id="res"><p class="load" id="load">Cargando datos…</p></div>
+    <p class="foot" id="foot">Fuente: SNIFA, Superintendencia del Medio Ambiente (snifa.sma.gob.cl). Cada rol enlaza a su ficha oficial.</p>
+  </section>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ');
+const nf=new Intl.NumberFormat('es-CL',{maximumFractionDigits:1});
+const CL=['Leves','Graves','Gravísimas'];
+const shortReg=r=>r.replace(/^Región (de la |de los |del |de )?/i,'').replace(' del General Carlos Ibáñez del Campo','').replace(' y la Antártica Chilena','').replace('Libertador General Bernardo ','');
+let D,H=[],E=[],sel={L:new Set(),C:new Set()},page=40,cur=[];
+
+function terms(expr){
+  const u='(?:"[^"]+"|[^\\s|"]+)';
+  return (String(expr||'').match(new RegExp(u+'(?:\\s*\\|\\s*'+u+')*','g'))||[])
+    .map(t=>(t.match(new RegExp(u,'g'))||[]).map(a=>norm(a.replace(/"/g,'')).trim()).filter(Boolean)).filter(g=>g.length);
+}
+const has=(txt,groups)=>groups.every(g=>g.some(a=>txt.includes(a)));
+
+fetch('snifa-datos.json').then(async r=>{
+  const total=+r.headers.get('content-length')||0;const rd=r.body.getReader();let got=0,chunks=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$('load').textContent=`Cargando datos… ${(got/1e6).toFixed(1)} MB${total?' de '+(total/1e6).toFixed(1)+' MB':''}`;}
+  return JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+}).then(init).catch(e=>{$('res').innerHTML='<p class="empty">No se pudieron cargar los datos ('+esc(e.message)+').</p>'});
+
+function init(d){
+  D=d;
+  E=d.exp.map(e=>({id:e[0],rol:e[1],fi:e[2]||'',ft:e[3]||'',est:e[4]||'',tit:e[5]||'',uf:e[6]||'',cat:e[7]||'',reg:e[8]||'',mt:e[9]||'',
+    cats:(e[7]||'').split(' | ').map(s=>s.trim()).filter(Boolean),regs:(e[8]||'').split(' | ').map(s=>norm(s.trim())).filter(Boolean),
+    nt:norm((e[5]||'')+' '+(e[6]||''))}));
+  const inf=d.inf.map(t=>{const m=t.match(/^(\[Ley REP\] )?([a-zñ])\)/i);return {t,k:m?(m[1]?'REP '+m[2]:m[2]+')'):'s/i'}});
+  H=d.h.map(h=>({e:E[h[0]],n:h[1],t:h[2],nt:norm(h[2]),ins:d.ins[h[3]],ni:norm(d.ins[h[3]]),inf:inf[h[4]],c:h[5],san:d.san[h[6]],m:h[7]||0}));
+  const opts=(id,vals,all)=>{$(id).innerHTML=`<option value="">${all}</option>`+vals.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')};
+  opts('cat',[...new Set(E.flatMap(e=>e.cats))].sort((a,b)=>a.localeCompare(b,'es')).map(v=>[v,v]),'Todas');
+  const rg=new Map();E.forEach(e=>e.reg.split(' | ').forEach(r=>{r=r.trim();if(r&&!rg.has(norm(r)))rg.set(norm(r),shortReg(r))}));
+  opts('reg',[...rg].sort((a,b)=>a[1].localeCompare(b[1],'es')),'Todas');
+  opts('est',[...new Set(E.map(e=>e.est))].filter(Boolean).sort().map(v=>[v,v]),'Todos');
+  opts('san',d.san.filter(Boolean).map(v=>[v,v]),'Todas');
+  $('foot').textContent+=` Datos al ${d.generado}.`;
+  run();
+}
+
+function filt(skip){
+  const q=terms($('q').value),x=terms($('excl').value),ins=terms($('ins').value),ti=terms($('tit').value);
+  const cat=$('cat').value,reg=$('reg').value,est=$('est').value,san=$('san').value;
+  const y1=+$('y1').value||0,y2=+$('y2').value||0,mm=+$('mm').value||0,cm=$('cm').checked;
+  return H.filter(h=>{
+    if(q.length&&!has(h.nt,q))return false;
+    if(x.length&&x.some(g=>g.some(a=>h.nt.includes(a))))return false;
+    if(ins.length&&!has(h.ni,ins))return false;
+    if(skip!=='L'&&sel.L.size&&!sel.L.has(h.inf.k))return false;
+    if(skip!=='C'&&sel.C.size&&!sel.C.has(h.c))return false;
+    const e=h.e;
+    if(cat&&!e.cats.includes(cat))return false;
+    if(reg&&!e.regs.includes(reg))return false;
+    if(est&&e.est!==est)return false;
+    if(san&&h.san!==san)return false;
+    if(ti.length&&!has(e.nt,ti))return false;
+    const y=+e.fi.slice(0,4);
+    if(y1&&(!y||y<y1))return false;
+    if(y2&&(!y||y>y2))return false;
+    if(cm&&!(h.m>0))return false;
+    if(mm&&h.m<mm)return false;
+    return true;
+  });
+}
+
+function bars(el,rows,set,key,cls){
+  const max=Math.max(1,...rows.map(r=>r.n));
+  el.innerHTML=rows.map(r=>`<button type="button" class="bar ${cls?cls(r):''} ${set.has(r.k)?'on':''} ${set.size&&!set.has(r.k)?'dim':''}" data-${key}="${esc(r.k)}" title="${esc(r.full||'')}">
+    <span class="k">${esc(r.lbl)}</span><span class="t"><i style="width:${(r.n/max*100).toFixed(1)}%"></i>${r.desc?`<em>${esc(r.desc)}</em>`:''}</span><span class="v">${nf.format(r.n)}</span></button>`).join('');
+}
+
+function run(){
+  cur=filt();
+  const exps=new Map();cur.forEach(h=>{if(!exps.has(h.e))exps.set(h.e,[]);exps.get(h.e).push(h)});
+  $('nH').textContent=nf.format(cur.length);$('nE').textContent=nf.format(exps.size);
+  $('nM').textContent=nf.format(Math.round(cur.reduce((s,h)=>s+h.m,0)));
+  // distribución por letra (sin aplicar el filtro de letra)
+  const byL=new Map();filt('L').forEach(h=>{const k=h.inf.k;if(!byL.has(k))byL.set(k,{k,n:0,full:h.inf.t});byL.get(k).n++});
+  const lrows=[...byL.values()].sort((a,b)=>b.n-a.n).map(r=>({...r,lbl:r.k,desc:r.full.replace(/^(\[Ley REP\] )?[a-zñ]\)\s*/i,'').replace(/^El |^La /,'')}));
+  bars($('dL'),lrows,sel.L,'l');
+  const cc=[0,0,0];filt('C').forEach(h=>{if(h.c>=0)cc[h.c]++});
+  bars($('dC'),CL.map((l,i)=>({k:i,n:cc[i],lbl:'',desc:l})),sel.C,'c',r=>'c'+r.k);
+  // resultados
+  let list=[...exps];const o=$('ord').value;
+  if(o==='m')list.sort((a,b)=>b[1].reduce((s,h)=>s+h.m,0)-a[1].reduce((s,h)=>s+h.m,0));
+  else if(o==='h')list.sort((a,b)=>b[1].length-a[1].length);
+  else list.sort((a,b)=>b[0].fi.localeCompare(a[0].fi));
+  $('cnt').textContent=`${nf.format(cur.length)} hechos en ${nf.format(exps.size)} expedientes`;
+  const marks=terms($('q').value).flat().sort((a,b)=>b.length-a.length);
+  const hl=t=>{if(!marks.length)return esc(t);const nt=norm(t);if(nt.length!==t.length)return esc(t);const rs=[];
+    marks.forEach(m=>{let i=0;while((i=nt.indexOf(m,i))>-1){rs.push([i,i+m.length]);i+=m.length}});
+    rs.sort((a,b)=>a[0]-b[0]);let out='',p=0;rs.forEach(([a,b])=>{if(a<p)return;out+=esc(t.slice(p,a))+'<mark>'+esc(t.slice(a,b))+'</mark>';p=b});return out+esc(t.slice(p))};
+  $('res').innerHTML=list.length?list.slice(0,page).map(([e,hs])=>`<article class="exp">
+    <div class="eh"><a class="rol" href="https://snifa.sma.gob.cl/Sancionatorio/Ficha/${+e.id}" target="_blank" rel="noopener">${esc(e.rol)}</a>
+      <span class="est ${e.est.includes('Sanción')?'san':e.est==='En curso'?'cur':''}">${esc(e.est)}</span>
+      <span class="date">Inicio ${esc(e.fi.split('-').reverse().join('-'))}${e.mt?' · Multa total '+esc(e.mt):''}</span></div>
+    <div class="tit">${esc(e.tit)}</div>
+    <div class="meta">${esc(e.uf.length>160?e.uf.slice(0,160)+'…':e.uf)} · ${esc(e.cat)} · ${esc(e.reg.split(' | ').map(shortReg).join(', '))}</div>
+    ${hs.map(h=>`<div class="hh c${h.c}"><p>${esc(h.n)}. ${hl(h.t)}</p><div class="d">
+      ${h.ins?`<span>Instrumento: <b>${esc(h.ins)}</b></span>`:''}
+      <span title="${esc(h.inf.t)}">Art. 35: <b>${esc(h.inf.k)}</b> ${esc(h.inf.t.replace(/^(\[Ley REP\] )?[a-zñ]\)\s*/i,'').slice(0,70))}${h.inf.t.length>75?'…':''}</span>
+      ${h.c>=0?`<span>Clasificación: <b>${CL[h.c]}</b></span>`:''}
+      ${h.san?`<span>Sanción: <b>${esc(h.san)}</b>${h.m?` · <b>${nf.format(h.m)} UTA</b>`:''}</span>`:''}</div></div>`).join('')}
+  </article>`).join('')+(list.length>page?`<button class="btn more" id="more" type="button">Ver ${Math.min(40,list.length-page)} expedientes más (quedan ${nf.format(list.length-page)})</button>`:''):'<p class="empty">Sin resultados. Pruebe sinónimos con <b>|</b> o quite algún filtro.</p>';
+}
+
+let tm;const later=()=>{clearTimeout(tm);page=40;tm=setTimeout(run,160)};
+['q','excl','ins','tit','y1','y2','mm'].forEach(id=>$(id).addEventListener('input',later));
+['cat','reg','est','san','cm','ord'].forEach(id=>$(id).addEventListener('change',()=>{page=40;run()}));
+$('qf').addEventListener('submit',e=>{e.preventDefault();run()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.bar');
+  if(b){const s=b.dataset.l!==undefined?sel.L:sel.C;const k=b.dataset.l!==undefined?b.dataset.l:+b.dataset.c;s.has(k)?s.delete(k):s.add(k);page=40;run();return}
+  if(e.target.id==='more'){page+=40;run();return}
+  const ex=e.target.closest('[data-ex]');if(ex){e.preventDefault();$('q').value=ex.dataset.ex;page=40;run()}
+});
+$('reset').addEventListener('click',()=>{['q','excl','ins','tit','y1','y2','mm'].forEach(id=>$(id).value='');['cat','reg','est','san'].forEach(id=>$(id).value='');$('cm').checked=false;sel.L.clear();sel.C.clear();page=40;run()});
+$('cp').addEventListener('click',async()=>{
+  const cols=['Rol','Inicio','Estado','Titular','Unidad fiscalizable','Categoría','Región','N°','Hecho','Instrumento','Infracción Art. 35','Clasificación','Sanción','Multa UTA','Ficha'];
+  const c=v=>String(v??'').replace(/[\t\r\n]+/g,' ');
+  const rows=cur.map(h=>[h.e.rol,h.e.fi,h.e.est,h.e.tit,h.e.uf,h.e.cat,h.e.reg,h.n,h.t,h.ins,h.inf.t,CL[h.c]||'',h.san,h.m||'','https://snifa.sma.gob.cl/Sancionatorio/Ficha/'+h.e.id].map(c).join('\t'));
+  try{await navigator.clipboard.writeText([cols.join('\t'),...rows].join('\n'));$('msg').textContent=`${nf.format(rows.length)} filas copiadas: pegue en Excel o Google Sheets.`}
+  catch(err){$('msg').textContent='El navegador no permitió copiar. Intente de nuevo.'}
+  setTimeout(()=>$('msg').textContent='',6000);
+});
+if(matchMedia('(max-width:900px)').matches)$('fd').open=false;
+}
+</script>
