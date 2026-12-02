@@ -18,7 +18,9 @@ cada expediente (pestañas **Hechos considerados** y **Sanciones**) a una base S
    `snifa.sma.gob.cl`. En una sesión nueva, la primera consulta reconstruye el índice (unos 20–40 min), o se puede usar
    el modo `en-vivo`, que solo baja un subconjunto.
 2. **Buscador web:** `web/index.html` con `web/snifa-datos.json` es una página que filtra los hechos en el navegador.
-   Para regenerar los datos: `python3 snifa.py indexar` y luego `python3 exportar_web.py`.
+   Está publicada en https://claude.ai/artifact/L4jLjxFcvC9yR9SZJ6Kzmv y una tarea programada la actualiza cada dos días.
+   Para actualizarla a mano, pide en una sesión de Claude con este repositorio: *"actualiza el buscador web"*.
+   El procedimiento está en `.claude/skills/snifa-hechos/SKILL.md`.
 
 ## Uso por línea de comandos
 
@@ -75,4 +77,6 @@ Al abrir esta carpeta con Claude Code quedan disponibles:
 ## Notas
 
 - Los datos son públicos y vienen de `snifa.sma.gob.cl`. El agente limita la carga a unas 3 peticiones por segundo.
-- La base se guarda en `snifa.db`. Se puede cambiar con `--db` o con la variable de entorno `SNIFA_DB`.
+- La base se guarda en `snifa.db`, que no se sube al repositorio: si no existe, se recrea en segundos desde
+  `web/snifa-datos.json` y después `indexar` solo descarga lo nuevo o abierto.
+- Su ubicación se puede cambiar con `--db` o con la variable de entorno `SNIFA_DB`.

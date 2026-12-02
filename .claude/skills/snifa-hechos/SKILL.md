@@ -50,3 +50,14 @@ Las búsquedas de texto no distinguen mayúsculas ni tildes.
 - Las letras del Art. 35 que trae SNIFA llevan su texto completo; muestra ese texto, no lo inventes.
 - Los datos son públicos y vienen de https://snifa.sma.gob.cl. Si una petición falla por red, el entorno debe permitir el dominio `snifa.sma.gob.cl`.
 - No hagas más de unas 3–4 peticiones por segundo a SNIFA (los valores por defecto `--hilos 3 --pausa 0.3` ya respetan eso).
+
+## Actualizar el buscador web publicado
+
+Buscador web: **https://claude.ai/artifact/L4jLjxFcvC9yR9SZJ6Kzmv** (página `web/index.html` con los datos en `web/snifa-datos.json`).
+Cuando pidan actualizarlo (o en la tarea programada):
+
+1. `python3 snifa.py indexar`. Si `snifa.db` no existe, se crea primero desde `web/snifa-datos.json` y luego solo se descargan los expedientes nuevos o abiertos (~15 min). Ejecútalo en segundo plano y espera a que termine. Revisa que el resumen final no muestre líneas `ERROR` masivas; si SNIFA no responde (red bloqueada o caída), detente y repórtalo **sin publicar**.
+2. `python3 exportar_web.py` regenera `web/snifa-datos.json`. Comprueba que tenga al menos tantos expedientes como antes; si son muchos menos, algo falló: no publiques.
+3. Republica en el mismo link con la herramienta Artifact: primero `action: "read"` con `url` = el link de arriba; luego `publish` con `url` = ese link, `file_path` = `web/index.html` y `files` = `{"snifa-datos.json": "web/snifa-datos.json"}`. Nunca publiques sin `url`, porque eso crea otro link.
+4. Haz commit de `web/snifa-datos.json` (y de cualquier cambio de código) con un mensaje como `Actualiza datos SNIFA AAAA-MM-DD` y haz push a `main`. `snifa.db` no se sube (está en `.gitignore`).
+5. Informa cuántos expedientes y hechos nuevos hubo respecto de la versión anterior.

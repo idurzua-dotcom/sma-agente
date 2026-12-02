@@ -314,6 +314,29 @@ def conectar(ruta: str) -> sqlite3.Connection:
     return con
 
 
+DATOS_WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "snifa-datos.json")
+
+
+def importar_web(con: sqlite3.Connection, ruta: str = DATOS_WEB) -> int:
+    """Siembra una base vacía con el JSON del buscador web (web/snifa-datos.json).
+    Así 'indexar' solo baja lo nuevo o abierto en vez de las ~3.600 fichas."""
+    with open(ruta, encoding="utf-8") as f:
+        d = json.load(f)
+    clas = ["Leves", "Graves", "Gravísimas"]
+    for e in d["exp"]:
+        eid, rol, fi, ft, est, tit, uf, cat, reg, mt = e
+        con.execute("INSERT OR REPLACE INTO expedientes VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (eid, rol, uf, tit, cat, reg, est, fi, ft, mt, "[]", "[]", d.get("generado")))
+    for h in d["h"]:
+        ei, n, hecho, ins, inf, c, san, multa = h
+        ins, inf, san = d["ins"][ins], d["inf"][inf], d["san"][san] or None
+        con.execute("INSERT INTO hechos VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (d["exp"][ei][0], n, hecho, ins, inf, clas[c] if c >= 0 else "", None, san, multa,
+                     norm(hecho), norm(ins), norm(inf)))
+    con.commit()
+    return len(d["exp"])
+
+
 def guardar(con: sqlite3.Connection, fila: dict, ficha: dict):
     con.execute("""INSERT OR REPLACE INTO expedientes VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""", (
         fila["id"], ficha.get("expediente") or fila["expediente"], fila["unidad_fiscalizable"],
@@ -529,6 +552,10 @@ def main(argv=None):
 
     a = ap.parse_args(argv)
     con = conectar(a.db)
+    if (con.execute("SELECT COUNT(*) FROM expedientes").fetchone()[0] == 0
+            and os.path.exists(DATOS_WEB) and not getattr(a, "refrescar", False)):
+        n = importar_web(con)
+        print(f"Base local creada desde web/snifa-datos.json ({n} expedientes).", file=sys.stderr)
 
     if a.cmd == "indexar":
         filas = listar_expedientes(a.nombre, resolver(a.categoria, CATEGORIAS, "Categoría"),
