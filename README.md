@@ -79,4 +79,6 @@ Al abrir esta carpeta con Claude Code quedan disponibles:
 - Los datos son públicos y vienen de `snifa.sma.gob.cl`. El agente limita la carga a unas 3 peticiones por segundo.
 - La base se guarda en `snifa.db`, que no se sube al repositorio: si no existe, se recrea en segundos desde
   `web/snifa-datos.json` y después `indexar` solo descarga lo nuevo o abierto.
+- Los datos más recientes están en el buscador publicado (no en este repositorio): la tarea automática parte de
+  ahí, actualiza y republica. `web/snifa-datos.json` aquí es solo una semilla y puede estar desactualizado.
 - Su ubicación se puede cambiar con `--db` o con la variable de entorno `SNIFA_DB`.

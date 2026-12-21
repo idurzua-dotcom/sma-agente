@@ -53,11 +53,15 @@ Las búsquedas de texto no distinguen mayúsculas ni tildes.
 
 ## Actualizar el buscador web publicado
 
-Buscador web: **https://claude.ai/artifact/L4jLjxFcvC9yR9SZJ6Kzmv** (página `web/index.html` con los datos en `web/snifa-datos.json`).
+Buscador web: **https://claude.ai/artifact/L4jLjxFcvC9yR9SZJ6Kzmv** (página `web/index.html` con los datos en `snifa-datos.json`).
+La fuente de verdad de los datos es **el propio buscador publicado** (siempre está al día); GitHub no es necesario.
 Cuando pidan actualizarlo (o en la tarea programada):
 
-1. `python3 snifa.py indexar`. Si `snifa.db` no existe, se crea primero desde `web/snifa-datos.json` y luego solo se descargan los expedientes nuevos o abiertos (~15 min). Ejecútalo en segundo plano y espera a que termine. Revisa que el resumen final no muestre líneas `ERROR` masivas; si SNIFA no responde (red bloqueada o caída), detente y repórtalo **sin publicar**.
-2. `python3 exportar_web.py` regenera `web/snifa-datos.json`. Comprueba que tenga al menos tantos expedientes como antes; si son muchos menos, algo falló: no publiques.
-3. Republica en el mismo link con la herramienta Artifact: primero `action: "read"` con `url` = el link de arriba; luego `publish` con `url` = ese link, `file_path` = `web/index.html` y `files` = `{"snifa-datos.json": "web/snifa-datos.json"}`. Nunca publiques sin `url`, porque eso crea otro link.
-4. Haz commit de `web/snifa-datos.json` (y de cualquier cambio de código) con un mensaje como `Actualiza datos SNIFA AAAA-MM-DD` y haz push a `main`. `snifa.db` no se sube (está en `.gitignore`).
-5. Informa cuántos expedientes y hechos nuevos hubo respecto de la versión anterior.
+1. Descarga los datos publicados: herramienta Artifact, `action: "read"`, `url` = el link de arriba, `path` = `snifa-datos.json`.
+   Copia el archivo guardado sobre `web/snifa-datos.json` y borra `snifa.db` si existe. Anota cuántos expedientes y hechos trae.
+2. `python3 snifa.py indexar` (en segundo plano; espera a que termine). La base se crea desde `web/snifa-datos.json` y solo
+   se descargan los expedientes nuevos o abiertos (~15 min). Si SNIFA no responde o hay errores masivos, detente **sin publicar**.
+3. `python3 exportar_web.py` regenera `web/snifa-datos.json`. Si tiene menos expedientes que en el paso 1, algo falló: no publiques.
+4. Republica en el mismo link: primero `action: "read"` con `url` = el link; luego `publish` con `url` = ese link,
+   `file_path` = `web/index.html` y `files` = `{"snifa-datos.json": "web/snifa-datos.json"}`. Nunca publiques sin `url`.
+5. No hagas commit ni push de los datos. Informa cuántos expedientes y hechos nuevos hubo respecto del paso 1 y sus roles.
