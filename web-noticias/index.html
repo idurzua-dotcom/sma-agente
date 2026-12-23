@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Noticias Anglo American</title>
+<meta name="claude:search" content="Historial de noticias sobre Anglo American publicadas en medios chilenos. Lista por día con medio, hora y enlace a cada nota, y permite buscar por palabra y filtrar por medio. Monitor de prensa, clipping, seguimiento de medios.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--lin:light-dark(#d9d9d9,#333);--red:light-dark(#c8102e,#ff5a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:32px max(4vw,16px) 64px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800;margin:0 0 8px}
+p{margin:0;color:var(--mut)}
+form{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:24px 0}
+input,select{font:inherit;width:100%;height:46px;padding:0 12px;border:1px solid var(--mut);border-radius:0;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+section{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;border-top:4px solid var(--ink);padding:16px 0 28px}
+h2{font-size:18px;line-height:1.2;margin:0}
+article{padding-bottom:16px}article+article{border-top:1px solid var(--lin);padding-top:16px}
+h3{font-size:19px;line-height:1.3;margin:0 0 4px}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}a:hover{color:var(--red)}
+small{font-size:14px;color:var(--mut)}b{color:var(--red)}
+@media(max-width:600px){section{grid-template-columns:1fr;gap:12px}form{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Anglo American en la prensa chilena</h1>
+<p id="estado" role="status">Cargando noticias…</p>
+<form id="filtros"><input id="buscar" type="search" placeholder="Buscar en títulos" aria-label="Buscar en títulos"><select id="medio" aria-label="Medio"><option value="">Todos los medios</option></select></form>
+<div id="lista"></div>
+</main><script>
+{
+const $=i=>document.getElementById(i),TZ='America/Santiago';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const plano=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const f=(d,o)=>new Intl.DateTimeFormat('es-CL',{timeZone:TZ,...o}).format(new Date(d));
+let todas=[],act='';
+const pintar=()=>{
+  const q=plano($('buscar').value),m=$('medio').value,dias=new Map();
+  const v=todas.filter(n=>(!m||n.medio===m)&&plano(n.titulo+' '+n.resumen).includes(q));
+  for(const n of v){const k=f(n.fecha||n.visto,{weekday:'long',day:'numeric',month:'long',year:'numeric'});dias.set(k,[...(dias.get(k)||[]),n])}
+  $('estado').textContent=`${v.length} ${v.length===1?'noticia':'noticias'}${act?'. Última revisión: '+f(act,{dateStyle:'long',timeStyle:'short'}):''}`;
+  $('lista').innerHTML=[...dias].map(([d,ns])=>`<section><h2>${esc(d)}</h2><div>${ns.map(n=>`<article><h3><a href="${/^https?:\/\//.test(n.url)?esc(n.url):'#'}" target="_blank" rel="noopener">${esc(n.titulo)}</a></h3><small><b>${esc(n.medio)}</b>${n.fecha?', '+f(n.fecha,{hour:'2-digit',minute:'2-digit'}):', hora no informada'}</small></article>`).join('')}</div></section>`).join('')||'<p>No hay noticias con ese filtro.</p>';
+};
+$('filtros').addEventListener('submit',e=>e.preventDefault());
+$('filtros').addEventListener('input',pintar);
+fetch('noticias.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  todas=d.noticias.filter(n=>!n.descartada);act=d.actualizado;
+  for(const m of [...new Set(todas.map(n=>n.medio))].sort((a,b)=>a.localeCompare(b,'es')))$('medio').add(new Option(m,m));
+  pintar();
+}).catch(()=>{$('estado').textContent='No se pudieron cargar las noticias. Recarga la página.'});
+}
+</script></body></html>

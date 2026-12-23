@@ -82,3 +82,14 @@ Al abrir esta carpeta con Claude Code quedan disponibles:
 - Los datos más recientes están en el buscador publicado (no en este repositorio): la tarea automática parte de
   ahí, actualiza y republica. `web/snifa-datos.json` aquí es solo una semilla y puede estar desactualizado.
 - Su ubicación se puede cambiar con `--db` o con la variable de entorno `SNIFA_DB`.
+
+## Monitor de noticias: Anglo American
+
+`noticias.py` busca noticias sobre Anglo American en medios chilenos (Google News, Bing News y feeds) y muestra
+solo las nuevas. Una tarea programada lo ejecuta cada hora entre las 7 y las 22 (hora de Chile), avisa lo nuevo
+y actualiza el historial en https://claude.ai/artifact/13ibs2PCLecv5HRAYGXAVe. El procedimiento está en
+`.claude/skills/noticias-anglo/SKILL.md`.
+
+```bash
+python3 noticias.py actualizar
+```
