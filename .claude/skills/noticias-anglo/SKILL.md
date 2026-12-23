@@ -26,9 +26,11 @@ Lo ya visto está en `noticias.json`, dentro de la página **https://claude.ai/a
    Si hay conflicto de versión, vuelve al paso 1.
 6. Informa (ver formato). `python3 noticias.py ver ID ...` entrega el link de cada nota.
 
-7. **Correo.** Solo si la tarea o el usuario indica un destinatario, hay notas nuevas (descontadas las descartadas)
-   y el paso 5 resultó: envía **un** correo con la herramienta `send_message` de Gmail, solo a ese destinatario.
+7. **Correo.** Solo si la tarea o el usuario indica destinatarios, hay notas nuevas (descontadas las descartadas)
+   y el paso 5 resultó: envía **un** correo con la herramienta `send_message` de Gmail, con todos los destinatarios indicados
+   en `to` y a nadie más.
    Asunto: la primera línea del aviso. Cuerpo en `htmlBody`: el resto del aviso, con `<ul>`, `<li>` y `<a href>`.
+   Incluye el link directo de **cada** nota nueva y omite el link a la página: es privada y los destinatarios no pueden abrirla.
    Escapa `&`, `<` y `>` en los títulos. No reintentes si no está claro si salió (evita duplicados).
    Si falla o la herramienta no está, dilo en el aviso final. No leas ni modifiques otros correos.
 
