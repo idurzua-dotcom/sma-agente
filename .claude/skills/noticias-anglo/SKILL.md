@@ -26,6 +26,12 @@ Lo ya visto está en `noticias.json`, dentro de la página **https://claude.ai/a
    Si hay conflicto de versión, vuelve al paso 1.
 6. Informa (ver formato). `python3 noticias.py ver ID ...` entrega el link de cada nota.
 
+7. **Correo.** Solo si la tarea o el usuario indica un destinatario, hay notas nuevas (descontadas las descartadas)
+   y el paso 5 resultó: envía **un** correo con la herramienta `send_message` de Gmail, solo a ese destinatario.
+   Asunto: la primera línea del aviso. Cuerpo en `htmlBody`: el resto del aviso, con `<ul>`, `<li>` y `<a href>`.
+   Escapa `&`, `<` y `>` en los títulos. No reintentes si no está claro si salió (evita duplicados).
+   Si falla o la herramienta no está, dilo en el aviso final. No leas ni modifiques otros correos.
+
 ## Formato del aviso
 
 Primera línea, apta para notificación del teléfono (máx. 150 caracteres): el hecho más importante y el total,

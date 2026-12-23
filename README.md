@@ -87,7 +87,7 @@ Al abrir esta carpeta con Claude Code quedan disponibles:
 
 `noticias.py` busca noticias sobre Anglo American en medios chilenos (Google News, Bing News y feeds) y muestra
 solo las nuevas. Cuatro tareas programadas intercaladas lo ejecutan cada 15 minutos, de 7:12 a 23:12 (hora de Chile), avisan lo nuevo
-y actualizan el historial en https://claude.ai/artifact/13ibs2PCLecv5HRAYGXAVe. El procedimiento está en
+(notificación y correo) y actualizan el historial en https://claude.ai/artifact/13ibs2PCLecv5HRAYGXAVe. El procedimiento está en
 `.claude/skills/noticias-anglo/SKILL.md`.
 
 ```bash
