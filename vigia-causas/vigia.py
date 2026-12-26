@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""Vigía de causas del Tribunal Ambiental: avisa por WhatsApp cuando cambia un expediente.
+
+  configurar  pide teléfono y clave de CallMeBot (quedan solo en este computador)
+  probar      abre las causas, guarda un diagnóstico y dice si el portal responde
+  mensaje     envía un WhatsApp de prueba
+  revisar     una revisión (lo que ejecuta la tarea programada)
+  instalar    programa la revisión cada 10 minutos
+  desinstalar quita la programación
+"""
+import argparse, collections, datetime, getpass, json, os, re, ssl, subprocess, sys
+import urllib.parse, urllib.request
+from pathlib import Path
+
+CAUSAS = ["https://causas.tribunalambiental.cl/causas/%s/ver" % n for n in (401278, 401146, 401120)]
+BASE = Path(os.environ.get("VIGIA_DIR") or Path.home() / "vigia-causas")
+CONFIG, ESTADO, LOG = BASE / "config.json", BASE / "estado.json", BASE / "vigia.log"
+MINUTOS = 10
+FALLAS_PARA_AVISAR = 3
+TAREA = "VigiaCausas"
+# Datos que cambian solos en cada visita y no son movimientos.
+VOLATIL = re.compile(r"token|expir|signature|timestamp|csrf|nonce|visit|server_?time|request_?id", re.I)
+RELATIVO = re.compile(r"^hace\s+(un|una|unos|unas|\d+)\b", re.I)
+
+
+class Falla(Exception):
+    pass
+
+
+def log(txt):
+    BASE.mkdir(parents=True, exist_ok=True)
+    if LOG.exists() and LOG.stat().st_size > 1_000_000:
+        LOG.replace(LOG.with_suffix(".anterior.log"))
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write("%s %s\n" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), txt))
+    if sys.stdout:
+        print(txt)
+
+
+def leer(ruta, defecto):
+    try:
+        return json.loads(ruta.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return defecto
+
+
+def guardar(ruta, datos):
+    BASE.mkdir(parents=True, exist_ok=True)
+    tmp = ruta.with_suffix(".tmp")
+    tmp.touch(mode=0o600)
+    tmp.write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(ruta)
+
+
+# --- lectura del portal ---
+
+def abrir_navegador(p):
+    propio = os.environ.get("VIGIA_NAVEGADOR")
+    if propio:
+        return p.chromium.launch(executable_path=propio)
+    for canal in ("chrome", "msedge", None):
+        try:
+            return p.chromium.launch(channel=canal) if canal else p.chromium.launch()
+        except Exception:
+            continue
+    raise Falla("no encontré Chrome ni Edge en este computador")
+
+
+def aplanar(dato, clave=""):
+    if isinstance(dato, dict):
+        for k, v in dato.items():
+            if not VOLATIL.search(str(k)):
+                yield from aplanar(v, str(k))
+    elif isinstance(dato, list):
+        for v in dato:
+            yield from aplanar(v, clave)
+    elif dato not in (None, ""):
+        valor = str(dato)
+        if valor.startswith("http"):
+            valor = valor.split("?")[0]  # los enlaces firmados cambian en cada visita
+        yield "%s: %s" % (clave, valor)
+
+
+def cargar(navegador, url, diagnostico=None):
+    """Devuelve {'texto': [...], 'datos': [...]} o lanza Falla si la lectura no es confiable."""
+    anfitrion = urllib.parse.urlsplit(url).hostname
+    propio = lambda u: (urllib.parse.urlsplit(u).hostname or "").endswith(
+        ("tribunalambiental.cl", anfitrion))
+    ctx = navegador.new_context(locale="es-CL", timezone_id="America/Santiago",
+                                viewport={"width": 1400, "height": 1000})
+    pagina = ctx.new_page()
+    respuestas, problemas = [], []
+
+    def al_responder(r):
+        if r.request.resource_type in ("xhr", "fetch") and propio(r.url):
+            respuestas.append(r)
+
+    def al_fallar(r):
+        if r.resource_type in ("xhr", "fetch", "script") and propio(r.url) and "ABORTED" not in (r.failure or ""):
+            problemas.append("sin conexión con %s" % urllib.parse.urlsplit(r.url).hostname)
+
+    pagina.on("response", al_responder)
+    pagina.on("requestfailed", al_fallar)
+    try:
+        try:
+            r = pagina.goto(url, timeout=60000, wait_until="domcontentloaded")
+            try:
+                pagina.wait_for_load_state("networkidle", timeout=30000)
+            except Exception:
+                pass
+            pagina.wait_for_timeout(2500)
+            texto = pagina.inner_text("body")
+        except Exception as e:
+            raise Falla("no se pudo abrir la página (%s)" % str(e).splitlines()[0][:120])
+        datos, detalle = [], []
+        for x in respuestas:
+            if x.status in (403, 429) or x.status >= 500:
+                problemas.append("el servidor de datos respondió %d" % x.status)
+            cuerpo = None
+            if x.ok:
+                try:
+                    cuerpo = x.json()
+                    datos += list(aplanar(cuerpo))
+                except Exception:
+                    pass
+            detalle.append({"url": x.url.split("?")[0], "estado": x.status, "contenido": cuerpo})
+        if diagnostico:
+            diagnostico.mkdir(parents=True, exist_ok=True)
+            n = re.sub(r"\D+", "", urllib.parse.urlsplit(url).path) or "causa"
+            pagina.screenshot(path=str(diagnostico / (n + ".png")), full_page=True)
+            (diagnostico / (n + ".txt")).write_text(texto, encoding="utf-8")
+            (diagnostico / (n + ".json")).write_text(
+                json.dumps(detalle, ensure_ascii=False, indent=1), encoding="utf-8")
+        if r is None or r.status >= 400:
+            raise Falla("el portal respondió %s" % (r.status if r else "nada"))
+        if problemas:
+            raise Falla(problemas[0])
+        lineas = [re.sub(r"\s+", " ", l).strip() for l in texto.splitlines()]
+        lineas = [l for l in lineas if l and not RELATIVO.match(l)]
+        if len(lineas) < 5:
+            raise Falla("la página llegó casi vacía")
+        return {"texto": lineas, "datos": datos}
+    finally:
+        ctx.close()
+
+
+def nuevos(antes, ahora, confirmacion):
+    """Elementos nuevos presentes en dos lecturas seguidas (descarta ruido)."""
+    a = collections.Counter(antes)
+    return list(((collections.Counter(ahora) - a) & (collections.Counter(confirmacion) - a)).elements())
+
+
+def comparar(navegador, url, previo):
+    """Devuelve (lectura a guardar, novedades)."""
+    ahora = cargar(navegador, url)
+    if previo is None:
+        return ahora, []
+    for parte in ("texto", "datos"):
+        if len(ahora[parte]) < len(previo[parte]) / 2:
+            raise Falla("la página llegó incompleta")
+    if not any(collections.Counter(ahora[p]) - collections.Counter(previo[p]) for p in ("texto", "datos")):
+        return ahora, []
+    otra = cargar(navegador, url)
+    for parte in ("texto", "datos"):
+        if len(otra[parte]) < len(previo[parte]) / 2:
+            raise Falla("la página llegó incompleta")
+    # Lo visible es más legible; los datos internos cubren lo que quede en otra hoja de la tabla.
+    return otra, (nuevos(previo["texto"], ahora["texto"], otra["texto"])
+                  or nuevos(previo["datos"], ahora["datos"], otra["datos"]))
+
+
+# --- WhatsApp (CallMeBot) ---
+
+def enviar(cfg, texto):
+    if not cfg.get("telefono"):
+        raise Falla("falta configurar WhatsApp (python vigia.py configurar)")
+    q = urllib.parse.urlencode({"phone": cfg["telefono"], "text": texto, "apikey": cfg["clave"]})
+    try:
+        import certifi
+        tls = ssl.create_default_context(cafile=certifi.where())
+        base = os.environ.get("VIGIA_WHATSAPP", "https://api.callmebot.com/whatsapp.php")
+        with urllib.request.urlopen(base + "?" + q, timeout=60,
+                                    context=tls if base.startswith("https") else None) as r:
+            estado, cuerpo = r.status, r.read(5000).decode("utf-8", "replace")
+    except Exception as e:  # sin imprimir la dirección: lleva la clave
+        raise Falla("no se pudo enviar el WhatsApp (%s %s)" % (type(e).__name__, getattr(e, "code", "")))
+    if estado != 200 or re.search(r"invalid|error|not allowed", cuerpo, re.I):
+        raise Falla("CallMeBot rechazó el mensaje (respuesta %s); revisa teléfono y clave" % estado)
+
+
+def mensaje_novedad(url, nov):
+    lineas = ["• " + n[:200] for n in nov[:8]]
+    if len(nov) > 8:
+        lineas.append("… y %d cambios más" % (len(nov) - 8))
+    return "Movimiento en causa %s\n%s\n%s" % (nombre(url), "\n".join(lineas), url)
+
+
+def nombre(url):
+    m = re.search(r"/causas/(\d+)", url)
+    return m.group(1) if m else url
+
+
+# --- comandos ---
+
+def con_navegador(f):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        nav = abrir_navegador(p)
+        try:
+            return f(nav)
+        finally:
+            nav.close()
+
+
+def revisar():
+    cfg, estado = leer(CONFIG, {}), leer(ESTADO, {})
+    fallas = []
+
+    def todo(nav):
+        for url in cfg.get("causas", CAUSAS):
+            try:
+                previo = estado.get(url)
+                lectura, nov = comparar(nav, url, previo)
+                if nov:
+                    enviar(cfg, mensaje_novedad(url, nov))  # si falla, no se guarda y se reintenta
+                estado[url] = lectura
+                guardar(ESTADO, estado)
+                log("%s: %s" % (nombre(url), "primera lectura guardada" if previo is None
+                                else "%d novedades, aviso enviado" % len(nov) if nov else "sin cambios"))
+            except Falla as e:
+                fallas.append("%s: %s" % (nombre(url), e))
+                log("FALLA " + fallas[-1])
+
+    try:
+        con_navegador(todo)
+    except Exception as e:
+        fallas.append("navegador: %s" % str(e).splitlines()[0][:150])
+        log("FALLA " + fallas[-1])
+
+    salud = estado.setdefault("_salud", {"seguidas": 0, "avisada": False, "diario": ""})
+    salud["seguidas"] = salud["seguidas"] + 1 if fallas else 0
+    try:
+        if salud["seguidas"] >= FALLAS_PARA_AVISAR and not salud["avisada"]:
+            enviar(cfg, "El vigía NO está pudiendo revisar las causas:\n%s\n"
+                        "Revísalas a mano hasta nuevo aviso." % "\n".join(fallas))
+            salud["avisada"] = True
+        elif not fallas and salud["avisada"]:
+            enviar(cfg, "El vigía volvió a revisar las causas con normalidad.")
+            salud["avisada"] = False
+        ahora = datetime.datetime.now()
+        hoy = ahora.date().isoformat()
+        if cfg.get("diario") and not fallas and ahora.hour >= 9 and salud["diario"] != hoy:
+            enviar(cfg, "Vigía activo: las %d causas se están revisando." % len(cfg.get("causas", CAUSAS)))
+            salud["diario"] = hoy
+    except Falla as e:
+        log("FALLA %s" % e)
+    guardar(ESTADO, estado)
+    return 1 if fallas else 0
+
+
+def probar():
+    carpeta, malas = BASE / "diagnostico", []
+
+    def todo(nav):
+        for url in leer(CONFIG, {}).get("causas", CAUSAS):
+            try:
+                r = cargar(nav, url, carpeta)
+                print("OK     %s: %d líneas y %d datos leídos" % (nombre(url), len(r["texto"]), len(r["datos"])))
+            except Falla as e:
+                malas.append(url)
+                print("FALLA  %s: %s" % (nombre(url), e))
+
+    con_navegador(todo)
+    print("Diagnóstico guardado en %s" % carpeta)
+    return 1 if malas else 0
+
+
+def configurar():
+    cfg = leer(CONFIG, {})
+    tel = re.sub(r"[^\d]", "", input("Tu WhatsApp con código de país (ej. 56912345678): "))
+    if len(tel) < 10:
+        print("Ese número parece incompleto.")
+        return 1
+    clave = getpass.getpass("Clave (apikey) de CallMeBot, no se verá al escribir: ").strip()
+    diario = input("¿Mensaje diario a las 9 confirmando que sigue activo? (s/n): ").strip().lower().startswith("s")
+    cfg.update(telefono="+" + tel, clave=clave, diario=diario)
+    guardar(CONFIG, cfg)
+    return mensaje()
+
+
+def mensaje():
+    enviar(leer(CONFIG, {}), "Prueba del vigía de causas: si lees esto, WhatsApp quedó listo.")
+    print("Mensaje de prueba enviado: confirma que llegó a tu WhatsApp.")
+    return 0
+
+
+def instalar():
+    if sys.platform != "win32":
+        print("La programación automática está hecha solo para Windows.")
+        return 1
+    py = Path(sys.executable).with_name("pythonw.exe")  # sin ventana
+    subprocess.run(["schtasks", "/Create", "/F", "/TN", TAREA, "/SC", "MINUTE", "/MO", str(MINUTOS),
+                    "/TR", '"%s" "%s" revisar' % (py, Path(__file__).resolve())], check=True)
+    # Por defecto Windows no ejecuta tareas con el notebook a batería.
+    r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                        "$ErrorActionPreference='Stop'; Set-ScheduledTask -TaskName %s -Settings "
+                        "(New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries "
+                        "-StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 9)) | Out-Null" % TAREA])
+    if r.returncode:
+        print("Aviso: con el notebook a batería la revisión podría no ejecutarse.")
+    print("Listo: revisión cada %d minutos con el computador encendido y tu sesión de Windows iniciada." % MINUTOS)
+    return 0
+
+
+def desinstalar():
+    subprocess.run(["schtasks", "/Delete", "/F", "/TN", TAREA], check=True)
+    print("Programación quitada.")
+    return 0
+
+
+if __name__ == "__main__":
+    ordenes = {f.__name__: f for f in (configurar, probar, mensaje, revisar, instalar, desinstalar)}
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("orden", choices=ordenes)
+    try:
+        sys.exit(ordenes[ap.parse_args().orden]())
+    except Falla as e:
+        log("FALLA %s" % e)
+        sys.exit(1)
