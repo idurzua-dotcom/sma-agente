@@ -2,6 +2,9 @@
 """Vigía de causas del Tribunal Ambiental: avisa por WhatsApp cuando cambia un expediente.
 
   configurar  pide teléfono y clave de CallMeBot (quedan solo en este computador)
+  agregar     suma otro número de WhatsApp (con su propia clave)
+  numeros     muestra los números configurados
+  quitar      quita un número agregado
   probar      abre las causas, guarda un diagnóstico y dice si el portal responde
   mensaje     envía un WhatsApp de prueba
   revisar     una revisión (lo que ejecuta la tarea programada)
@@ -15,6 +18,7 @@ from pathlib import Path
 CAUSAS = ["https://causas.tribunalambiental.cl/causas/%s/ver" % n for n in (401278, 401146, 401120)]
 BASE = Path(os.environ.get("VIGIA_DIR") or Path.home() / "vigia-causas")
 CONFIG, ESTADO, LOG = BASE / "config.json", BASE / "estado.json", BASE / "vigia.log"
+PENDIENTES = BASE / "pendientes.json"
 MINUTOS = 10
 FALLAS_PARA_AVISAR = 3
 TAREA = "VigiaCausas"
@@ -171,10 +175,51 @@ def comparar(navegador, url, previo):
 
 # --- WhatsApp (CallMeBot) ---
 
-def enviar(cfg, texto):
+def destinos(cfg):
     if not cfg.get("telefono"):
         raise Falla("falta configurar WhatsApp (python vigia.py configurar)")
-    q = urllib.parse.urlencode({"phone": cfg["telefono"], "text": texto, "apikey": cfg["clave"]})
+    return [{"telefono": cfg["telefono"], "clave": cfg["clave"]}] + cfg.get("otros", [])
+
+
+def oculto(tel):
+    return "…" + tel[-4:]
+
+
+def enviar(cfg, texto):
+    """Envía a todos. Si solo algunos fallan, su mensaje queda pendiente para la próxima revisión."""
+    fallidos, error, todos = [], None, destinos(cfg)
+    for d in todos:
+        try:
+            enviar_a(d, texto)
+        except Falla as e:
+            error = e
+            fallidos.append({"telefono": d["telefono"], "texto": texto})
+            log("FALLA envío a %s: %s" % (oculto(d["telefono"]), e))
+    if len(fallidos) == len(todos):
+        raise error
+    if fallidos:
+        guardar(PENDIENTES, (leer(PENDIENTES, []) + fallidos)[-20:])
+
+
+def enviar_pendientes(cfg):
+    pendientes = leer(PENDIENTES, [])
+    if not pendientes:
+        return
+    por_numero, quedan = {d["telefono"]: d for d in destinos(cfg)}, []
+    for m in pendientes:
+        if m["telefono"] not in por_numero:
+            continue  # número quitado
+        try:
+            enviar_a(por_numero[m["telefono"]], m["texto"])
+            log("aviso pendiente enviado a %s" % oculto(m["telefono"]))
+        except Falla as e:
+            quedan.append(m)
+            log("FALLA envío pendiente a %s: %s" % (oculto(m["telefono"]), e))
+    guardar(PENDIENTES, quedan)
+
+
+def enviar_a(destino, texto):
+    q = urllib.parse.urlencode({"phone": destino["telefono"], "text": texto, "apikey": destino["clave"]})
     try:
         import certifi
         tls = ssl.create_default_context(cafile=certifi.where())
@@ -215,6 +260,10 @@ def con_navegador(f):
 def revisar():
     cfg, estado = leer(CONFIG, {}), leer(ESTADO, {})
     fallas = []
+    try:
+        enviar_pendientes(cfg)
+    except Falla as e:
+        log("FALLA %s" % e)
 
     def todo(nav):
         for url in cfg.get("causas", CAUSAS):
@@ -275,15 +324,56 @@ def probar():
     return 1 if malas else 0
 
 
+def pedir_numero(pregunta):
+    tel = re.sub(r"[^\d]", "", input(pregunta))
+    if len(tel) < 10:
+        raise Falla("ese número parece incompleto; debe incluir el código de país")
+    return "+" + tel
+
+
+def pedir_clave():
+    return getpass.getpass("Clave (apikey) de CallMeBot de ese número, no se verá al escribir: ").strip()
+
+
+def agregar():
+    cfg = leer(CONFIG, {})
+    actuales = destinos(cfg)
+    tel = pedir_numero("Número a agregar, con código de país (ej. 56912345678): ")
+    if tel == cfg["telefono"]:
+        raise Falla("ese ya es el número principal")
+    nuevo = {"telefono": tel, "clave": pedir_clave()}
+    enviar_a(nuevo, "Prueba del vigía de causas: este número recibirá los avisos de movimientos.")
+    cfg["otros"] = [d for d in actuales[1:] if d["telefono"] != tel] + [nuevo]
+    guardar(CONFIG, cfg)
+    print("Número agregado. Confirma que le llegó el mensaje de prueba.")
+    return numeros()
+
+
+def numeros():
+    for i, d in enumerate(destinos(leer(CONFIG, {}))):
+        print("%s%s" % (d["telefono"], " (principal)" if i == 0 else ""))
+    return 0
+
+
+def quitar():
+    cfg = leer(CONFIG, {})
+    numeros()
+    tel = pedir_numero("Número agregado que quieres quitar: ")
+    quedan = [d for d in cfg.get("otros", []) if d["telefono"] != tel]
+    if len(quedan) == len(cfg.get("otros", [])):
+        raise Falla("ese número no está entre los agregados")
+    cfg["otros"] = quedan
+    guardar(CONFIG, cfg)
+    print("Número quitado.")
+    return numeros()
+
+
 def configurar():
     cfg = leer(CONFIG, {})
-    tel = re.sub(r"[^\d]", "", input("Tu WhatsApp con código de país (ej. 56912345678): "))
-    if len(tel) < 10:
-        print("Ese número parece incompleto.")
-        return 1
-    clave = getpass.getpass("Clave (apikey) de CallMeBot, no se verá al escribir: ").strip()
+    tel = pedir_numero("Tu WhatsApp con código de país (ej. 56912345678): ")
+    clave = pedir_clave()
     diario = input("¿Mensaje diario a las 9 confirmando que sigue activo? (s/n): ").strip().lower().startswith("s")
-    cfg.update(telefono="+" + tel, clave=clave, diario=diario)
+    cfg.update(telefono=tel, clave=clave, diario=diario)
     guardar(CONFIG, cfg)
     return mensaje()
 
@@ -319,7 +409,7 @@ def desinstalar():
 
 
 if __name__ == "__main__":
-    ordenes = {f.__name__: f for f in (configurar, probar, mensaje, revisar, instalar, desinstalar)}
+    ordenes = {f.__name__: f for f in (configurar, agregar, numeros, quitar, probar, mensaje, revisar, instalar, desinstalar)}
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("orden", choices=ordenes)
     try:

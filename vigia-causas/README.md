@@ -11,6 +11,11 @@ Corre en un computador en Chile porque el portal rechaza (403) las consultas des
 
 Requiere Chrome o Edge, el computador encendido, sin suspender, y la sesión de Windows iniciada.
 
+## Agregar otro número
+
+La persona activa CallMeBot desde su propio WhatsApp y obtiene su clave. Luego abre `AGREGAR-NUMERO.bat`, que también
+actualiza el programa. Se repite por cada número; `numeros` los muestra y `quitar` elimina uno agregado.
+
 ## Qué avisa
 
 - Novedades en la página o en los datos que esta carga. Lo que solo se vea al abrir otra pestaña podría no detectarse.
@@ -20,4 +25,4 @@ Requiere Chrome o Edge, el computador encendido, sin suspender, y la sesión de 
 ## Archivos y comandos
 
 Todo queda en `%USERPROFILE%\vigia-causas`: `config.json` (teléfono y clave, no compartir), `vigia.log` y `diagnostico`.
-Desde esa carpeta: `venv\Scripts\python vigia.py probar | configurar | mensaje | revisar | instalar | desinstalar`.
+Desde esa carpeta: `venv\Scripts\python vigia.py probar | configurar | agregar | numeros | quitar | mensaje | revisar | instalar | desinstalar`.
