@@ -175,9 +175,48 @@ def comparar(navegador, url, previo):
         # Lo que solo salió en una de las dos lecturas no se da por visto: se evalúa en la próxima revisión.
         sin_confirmar = (collections.Counter(otra[parte]) - collections.Counter(previo[parte])
                          - collections.Counter(nov[parte]))
-        lectura[parte] = list((collections.Counter(otra[parte]) - sin_confirmar).elements())
+        lectura[parte] = []
+        for l in otra[parte]:  # conserva el orden de la página, que separa un trámite de otro
+            if sin_confirmar[l] > 0:
+                sin_confirmar[l] -= 1
+            else:
+                lectura[parte].append(l)
     # Lo visible es más legible; los datos internos cubren lo que quede en otra hoja de la tabla.
-    return lectura, nov["texto"] or nov["datos"]
+    return lectura, resumir(previo["texto"], lectura["texto"], nov["texto"]) or nov["datos"]
+
+
+FECHA = re.compile(r"^\d{2}/\d{2}/\d{4}$")
+RELLENO = re.compile(r"^(Por resolver|Documentos|Reservado|C[UT]|\+?\d+|[A-ZÑ]{2}|.+ \(\d+\)|Página \d+ de \d+)$")
+
+
+def tramites(lineas):
+    """Bloques de la página: cada trámite es un título seguido de su fecha."""
+    inicios = []
+    for i, l in enumerate(lineas):
+        if FECHA.match(l) and i:
+            inicios.append(i - 2 if lineas[i - 1] == "Reservado" and i > 1 else i - 1)
+    for n, i in enumerate(inicios):
+        bloque = lineas[i:inicios[n + 1] if n + 1 < len(inicios) else i + 12]
+        fecha = next((l for l in bloque if FECHA.match(l)), "")
+        fojas = next((l for l in bloque if l.startswith("Fojas:") and "—" not in l), "")
+        autor = next((l.split(": ", 1)[1] for l in bloque if l.startswith("Ingresado por: ")), "")
+        yield (bloque[0], fecha, fojas), autor, bloque
+
+
+def resumir(antes, ahora, nov):
+    """Convierte las líneas nuevas en un trámite por línea, para que ninguno quede oculto en el aviso."""
+    vistos = collections.Counter(t[0] for t in tramites(antes))
+    salida, resto = [], collections.Counter(nov)
+    for clave, autor, bloque in tramites(ahora):
+        if vistos[clave] > 0:
+            vistos[clave] -= 1
+        elif resto[clave[0]] > 0 or resto[clave[1]] > 0:
+            titulo = clave[0] if len(clave[0]) <= 160 else clave[0][:160] + "…"
+            salida.append(" | ".join(x for x in (titulo, clave[1], clave[2], autor) if x))
+            resto -= collections.Counter(bloque)
+    otros = list(resto.elements())
+    utiles = [l for l in otros if not RELLENO.match(l)]
+    return salida + (utiles if salida or utiles else otros)
 
 
 # --- WhatsApp (CallMeBot) ---
@@ -245,11 +284,12 @@ def enviar_a(destino, texto):
     log("CallMeBot aceptó el mensaje para %s: %s" % (oculto(destino["telefono"]), dicho.strip()[:300]))
 
 
-def mensaje_novedad(url, nov):
-    lineas = ["• " + n[:200] for n in nov[:8]]
-    if len(nov) > 8:
-        lineas.append("… y %d cambios más" % (len(nov) - 8))
-    return "Movimiento en causa %s\n%s\n%s" % (nombre(url), "\n".join(lineas), url)
+def mensaje_novedad(url, nov, texto=()):
+    rol = next((l.replace("Causa Rol ", "") for l in texto if l.startswith("Causa Rol ")), nombre(url))
+    lineas = ["• " + n[:300] for n in nov[:15]]
+    if len(nov) > 15:
+        lineas.append("ATENCIÓN: hay %d cambios más que no caben aquí; revisa la causa." % (len(nov) - 15))
+    return "Movimiento en causa %s\n%s\n%s" % (rol, "\n".join(lineas), url)
 
 
 def nombre(url):
@@ -283,7 +323,8 @@ def revisar():
                 previo = estado.get(url)
                 lectura, nov = comparar(nav, url, previo)
                 if nov:
-                    enviar(cfg, mensaje_novedad(url, nov))  # si falla, no se guarda y se reintenta
+                    log("%s novedades: %s" % (nombre(url), " // ".join(nov)[:1500]))
+                    enviar(cfg, mensaje_novedad(url, nov, lectura["texto"]))  # si falla, no se guarda y se reintenta
                 estado[url] = lectura
                 guardar(ESTADO, estado)
                 log("%s: %s" % (nombre(url), "primera lectura guardada" if previo is None
