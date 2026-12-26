@@ -2,3 +2,5 @@ snifa.db
 __pycache__/
 *.pyc
 indexar.log
+jurisprudencia.db*
+web/juris/

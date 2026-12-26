@@ -82,3 +82,51 @@ Al abrir esta carpeta con Claude Code quedan disponibles:
 - Los datos más recientes están en el buscador publicado (no en este repositorio): la tarea automática parte de
   ahí, actualiza y republica. `web/snifa-datos.json` aquí es solo una semilla y puede estar desactualizado.
 - Su ubicación se puede cambiar con `--db` o con la variable de entorno `SNIFA_DB`.
+
+---
+
+# Buscador de jurisprudencia de los Tribunales Ambientales
+
+Busca en el **texto completo** de las sentencias de los tres Tribunales Ambientales, y en los fallos de la Corte Suprema
+que ellos publican. Muestra cada pasaje con su página y foja, y el link al PDF oficial.
+
+**Sin instalar nada:** https://claude.ai/artifact/Paqp3xPF1SxcbVfzzLSBdn. O pregunta en una sesión de Claude con este repositorio:
+*"busca sentencias que sirvan para reclamar por fraccionamiento de un proyecto junto a un humedal"*.
+
+**En tu computador** (Python 3.9 o superior), abre el mismo buscador en el navegador:
+
+```bash
+python3 jurisprudencia.py servir
+```
+
+Por línea de comandos:
+
+```bash
+python3 jurisprudencia.py buscar '"daño ambiental" acuífero|napa -prescripción' --desde 2020
+```
+
+```bash
+python3 jurisprudencia.py ver R-40-2023 --tribunal 3TA --texto "legitimación activa"
+```
+
+Actualizar con las sentencias nuevas (requiere `pdftotext`, y `tesseract` para las escaneadas):
+
+```bash
+python3 jurisprudencia.py indexar
+```
+
+| Tribunal | Fuente | Cobertura |
+|---|---|---|
+| 1TA | `portaljudicial1ta.cl` | Todas las sentencias que publica |
+| 2TA | `tribunalambiental.cl` | Parcial: ver abajo |
+| 3TA | `3ta.cl/fallos` | Reclamaciones, demandas, solicitudes, consultas, inadmisibilidades, conciliaciones, síntesis y casaciones |
+
+**Segundo Tribunal.** `causas.tribunalambiental.cl` rechaza las descargas automáticas. Para sumar sentencias, agrega sus
+enlaces en `juris_2ta_enlaces.txt` y ejecuta `indexar`, o baja los PDF a una carpeta e impórtalos:
+
+```bash
+python3 jurisprudencia.py importar carpeta_con_pdf --tribunal 2TA
+```
+
+La sintaxis y los filtros están en `.claude/skills/jurisprudencia-ambiental/SKILL.md`. Los textos son referenciales:
+verifica siempre la cita en el documento oficial.

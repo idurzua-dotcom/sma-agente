@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Jurisprudencia ambiental</title>
+<meta name="claude:search" content="Buscador de texto completo de sentencias de los Tribunales Ambientales de Chile. Se buscan palabras clave o se describe un caso y muestra pasajes con página y foja, filtros por tribunal, año, materia y redactor, y citas para copiar. Fondo blanco con banda verde petróleo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#566065,#9fb0b5);--rule:light-dark(#d9dfe1,#26343a);--soft:light-dark(#f2f6f6,#152024);--teal:light-dark(#0b5d63,#6cc5cc);--band:light-dark(#0b5d63,#08393d);--mark:light-dark(#ffe9a3,#5b4a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.b{padding-inline:max(4vw,16px)}.w{max-width:1240px;margin:auto}
+header{background:var(--band);color:#fff;padding-block:28px 22px}
+h1{font:400 clamp(32px,4.4vw,48px)/1.05 "Libre Caslon Text",Georgia,serif;margin:0 0 6px}
+header p{margin:0;color:#d3e6e8;max-width:70ch}
+.modo{display:flex;gap:4px;margin:20px 0 0}
+.modo button{font:600 15px Inter,sans-serif;color:#fff;background:transparent;border:0;border-bottom:3px solid transparent;padding:0 12px;min-height:44px;cursor:pointer}
+.modo button[aria-pressed=true]{border-color:#fff}
+#q{display:block;width:100%;font:500 17px/1.4 Inter,sans-serif;padding:13px 16px;border:2px solid transparent;border-radius:6px;background:#fff;color:#14161a;resize:vertical;margin-top:8px}
+:focus-visible{outline:3px solid #e0a500;outline-offset:2px}
+.hint{font-size:14px;margin-top:10px!important}.hint a{color:#fff}.hint code{background:#ffffff26;padding:1px 5px;border-radius:3px}
+main{padding-block:24px 60px}
+.g{display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;align-items:start}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(min-width:901px){summary{display:none}}
+label,.lb{display:block;font-weight:600;font-size:14px;margin:0 0 4px}
+.f{margin-bottom:15px}
+.f input:not([type=checkbox]),select{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink)}
+.f .c{display:flex;gap:9px;align-items:center;font-weight:400;min-height:32px;font-size:15px;cursor:pointer;margin:0}.c input{width:18px;height:18px;accent-color:#0b5d63}.c span{margin-left:auto;color:var(--mut);font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#anios{display:flex;align-items:flex-end;gap:3px;height:112px;border-bottom:1px solid var(--ink);margin-bottom:4px}
+#anios button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border:0;background:none;padding:0;cursor:pointer;color:var(--ink);font:13px Inter,sans-serif}
+#anios i{display:block;background:var(--teal);min-height:1px}#anios button.off i{opacity:.3}#anios button:hover i{opacity:.75}
+#ejes{display:flex;gap:3px;font-size:13px;color:var(--mut);margin-bottom:18px}#ejes span{flex:1;text-align:center}
+.t{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}.t b{margin-right:auto;font-size:18px}.t select{width:auto}
+.btn{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink);cursor:pointer}.btn:hover{background:var(--soft)}
+#msg{font-size:14px;color:var(--teal);min-height:22px}
+article{border-top:1px solid var(--rule);padding:18px 0}
+article h2{font:400 21px/1.25 "Libre Caslon Text",Georgia,serif;margin:3px 0 4px;overflow-wrap:anywhere}
+.m{font-size:14px;color:var(--mut)}.m b{color:var(--ink)}.m a,.cs a{color:var(--teal)}
+.cs{font-size:14px;background:var(--soft);padding:8px 12px;margin:8px 0;border-radius:5px}
+.x{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 14px;margin-top:12px;font-size:15.5px}
+.x a{color:var(--teal);font-weight:600;font-size:14px;line-height:1.35}.x p{margin:0;max-width:75ch;overflow-wrap:anywhere}
+.x button,.mas{font:500 14px Inter,sans-serif;border:0;background:none;color:var(--teal);cursor:pointer;min-height:32px;padding:0 6px;align-self:start;text-decoration:underline}
+.mas{padding:0;margin-top:8px}
+mark{background:var(--mark);color:inherit;padding:0 1px}
+.no{padding:30px 0;color:var(--mut)}
+footer{border-top:1px solid var(--rule);margin-top:20px;padding-top:14px;font-size:14px;color:var(--mut)}
+@media(max-width:900px){.g{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:600px){.x{grid-template-columns:minmax(0,1fr) auto}.x p{grid-column:1/-1;grid-row:2}#ejes span:nth-child(even){visibility:hidden}#anios em{display:none}}
+#anios em{font-style:normal;text-align:center}
+</style></head><body>
+<header class="b"><div class="w">
+<h1>Jurisprudencia ambiental</h1>
+<p id="sub">Sentencias de los Tribunales Ambientales de Chile, buscables en su texto completo.</p>
+<div class="modo"><button type="button" id="m0" aria-pressed="true">Palabras clave</button><button type="button" id="m1" aria-pressed="false">Describir mi caso</button></div>
+<textarea id="q" rows="1" aria-label="Búsqueda" placeholder="ej: humedal elusión"></textarea>
+<p class="hint" id="h0">Espacio: todas las palabras · <code>|</code> cualquiera · <code>"…"</code> frase exacta · <code>-palabra</code> excluye · <code>"daño significativo"~10</code> palabras cercanas. Ejemplos: <a href="#" data-q='"legitimación activa" "daño ambiental"'>legitimación activa</a> · <a href="#" data-q='fraccionamiento SEIA'>fraccionamiento</a> · <a href="#" data-q='"consulta indígena"|"consulta previa" susceptibilidad'>consulta indígena</a> · <a href="#" data-q='"decaimiento"|"imposibilidad material" sancionatorio'>decaimiento</a></p>
+<p class="hint" id="h1" hidden>Escriba los hechos o el problema jurídico en sus palabras. Se ordenan primero las sentencias que más comparten sus términos, sobre todo los poco comunes. Es una coincidencia de palabras, no un análisis jurídico.</p>
+</div></header>
+<main class="b"><div class="w g">
+<aside><details open id="fd"><summary>Filtros</summary>
+<div class="f"><span class="lb">Tribunal</span><div id="trib"></div></div>
+<div class="f"><span class="lb">Documento</span><div id="docu"></div></div>
+<div class="f"><label for="tipo">Tipo de causa</label><select id="tipo"></select></div>
+<div class="f"><label for="mat">Materia (solo 3TA)</label><select id="mat"></select></div>
+<div class="f"><label for="red">Redacción</label><select id="red"></select></div>
+<div class="f"><label for="par">Rol o parte</label><input id="par" placeholder="ej: R-10-2020, Codelco"></div>
+<div class="f"><span class="lb">Año de la sentencia</span><div class="two"><input id="y1" inputmode="numeric" placeholder="desde" aria-label="Año desde"><input id="y2" inputmode="numeric" placeholder="hasta" aria-label="Año hasta"></div></div>
+<button class="btn" type="button" id="lim">Limpiar todo</button>
+</details></aside>
+<section>
+<div id="anios" role="group" aria-label="Documentos por año; elija uno para filtrar"></div><div id="ejes" aria-hidden="true"></div>
+<div class="t"><b id="cnt">Cargando…</b><select id="ord" aria-label="Orden"><option value="r">Más pertinentes</option><option value="f">Más recientes</option><option value="a">Más antiguas</option></select><button class="btn" type="button" id="cp">Copiar lista para Excel</button></div>
+<div id="msg" role="status"></div>
+<div id="res"></div>
+<footer id="pie"></footer>
+</section></div></main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const plano=c=>{const b=c.normalize('NFKD')[0].toLowerCase();return b.length===1?b:c},memo=new Map();
+const norm=s=>String(s||'').toLowerCase().replace(/[^\x00-\x7f]/g,c=>{let v=memo.get(c);if(v===undefined)memo.set(c,v=plano(c));return v});
+const TN={'1TA':'Primer Tribunal Ambiental','2TA':'Segundo Tribunal Ambiental','3TA':'Tercer Tribunal Ambiental'};
+const url=u=>{if(!/^https:\/\//.test(u||''))return'#';try{u=decodeURI(u)}catch{}return esc(encodeURI(u))};
+const VAC=new Set('a al ante bajo con contra cual cuando de del desde donde el ella ellos en entre era es esa ese eso esta este esto fue ha han hasta la las le les lo los mas me mi muy no nos o para pero por porque que quien se sea segun ser si sin sobre son su sus tambien tiene tras un una uno unos unas y ya como caso cliente empresa quiero necesito sentencia sentencias fallo fallos tribunal ambiental ambientales junto cerca respecto parte partes'.split(' '));
+let D=[],caso=false,ver=20,cur=[],gen='',falta=1,abiertos=new Set(),fallo='';
+
+function analizar(q){
+  const G=[],X=[];let unir=false;
+  for(const m of q.matchAll(/(-?)"([^"]*)"(?:~(\d+))?|(\|)|([^\s|"]+)/g)){
+    if(m[4]){unir=G.length>0;continue}
+    const s=m[5],fr=m[2]!==undefined,neg=fr?m[1]:s[0]==='-',p=norm(fr?m[2]:s).match(/\w+/g);
+    if(!p)continue;
+    const t={p,pre:!fr&&p.length===1&&(s.endsWith('*')||(p[0].length>=4&&!/^\d+$/.test(p[0]))),n:m[3]&&p.length>1?+m[3]:null};
+    if(!fr||p.length>1&&t.n===null)t.re=p.length>1?new RegExp('\\b'+p.join('\\W+')+'\\b','g'):null;
+    neg?X.push(t):unir?G.at(-1).push(t):G.push([t]);unir=false;
+  }
+  return{G,X};
+}
+const esW=c=>c>=48&&c<=57||c>=97&&c<=122||c===95;
+function golpes(t,x){
+  const r=[];if(!x)return r;
+  if(t.n!==null){ // cercanía: todas las palabras dentro de n palabras de la primera
+    for(const[i,f]of golpes({p:[t.p[0]],n:null},x)){
+      const a=Math.max(0,i-t.n*14),v=x.slice(a,f+t.n*14),w=[...v.matchAll(/\w+/g)],k=w.findIndex(m=>m.index+a===i);
+      const J=t.p.slice(1).map(p=>w.reduce((s,m,j)=>m[0]===p&&j!==k&&(s<0||Math.abs(j-k)<Math.abs(s-k))?j:s,-1)),o=J.map(j=>w[j]);
+      if(o.every(Boolean)&&Math.max(k,...J)-Math.min(k,...J)-1<=t.n){r.push([i,f]);o.forEach(m=>r.push([a+m.index,a+m.index+m[0].length]))}
+    }
+    return r;
+  }
+  if(t.re){for(const m of x.matchAll(t.re))r.push([m.index,m.index+m[0].length]);return r}
+  const p=t.p[0];
+  for(let i=x.indexOf(p);i>-1;i=x.indexOf(p,i+p.length)){
+    if(i&&esW(x.charCodeAt(i-1)))continue;
+    let f=i+p.length;if(t.pre)while(esW(x.charCodeAt(f)))f++;else if(esW(x.charCodeAt(f)))continue;
+    r.push([i,f]);
+  }
+  return r;
+}
+function consulta(){
+  const v=$('q').value.trim();if(!v)return null;
+  if(!caso)return analizar(v);
+  const w=[...new Set(norm(v).match(/\w+/g)||[])].filter(p=>p.length>2&&!VAC.has(p)&&!/^\d+$/.test(p));
+  // en modo caso, "inmobiliario" también encuentra "inmobiliaria"
+  return{G:w.map(p=>[{p:[p.length>6?p.slice(0,-1):p],pre:p.length>=5,n:null}]),X:[]};
+}
+const marc=id=>new Set([...$(id).querySelectorAll('input:checked')].map(i=>i.value));
+function base(sinAnio){
+  const T=marc('trib'),C=marc('docu'),ti=$('tipo').value,ma=$('mat').value,re=$('red').value,pa=norm($('par').value).trim(),a=+$('y1').value||0,b=+$('y2').value||9999;
+  return D.filter(d=>T.has(d.tribunal)&&C.has(d.documento)&&(!ti||d.tipo===ti)&&(!ma||d.materia===ma)&&(!re||d.redactor===re)&&(!pa||pa.split(/\s+/).every(p=>d.cab.includes(p)))&&(sinAnio||d.y>=a&&d.y<=b||!d.y&&a===0&&b===9999));
+}
+function buscar(){
+  const c=consulta();let L=base(true);
+  if(c&&!c.G.length&&!c.X.length)return{c:null,L};
+  if(c){
+    const R=[],df=c.G.map(()=>0);
+    for(const d of L){
+      if(c.X.some(t=>golpes(t,d.x).length||golpes(t,d.cab).length))continue;
+      const h=[],tf=[];let ok=true;
+      for(let g=0;g<c.G.length;g++){
+        const e=c.G[g].flatMap(t=>golpes(t,d.x)),k=c.G[g].reduce((s,t)=>s+golpes(t,d.cab).length,0);
+        tf.push(e.length+k*8);if(!e.length&&!k&&!caso){ok=false;break}
+        for(const[a,b]of e)h.push([a,b,g]);
+      }
+      if(!ok||!tf.some(Boolean)&&c.G.length)continue;
+      tf.forEach((n,g)=>{if(n)df[g]++});R.push({d,h,tf});
+    }
+    const N=L.length||1,med=R.reduce((s,r)=>s+r.d.x.length,0)/(R.length||1)||1;
+    for(const r of R)r.s=r.tf.reduce((s,n,g)=>s+Math.log(1+(N-df[g]+.5)/(df[g]+.5))*n*2.2/(n+1.2*(.25+.75*r.d.x.length/med)),0);
+    return{c,L:R};
+  }
+  return{c:null,L};
+}
+// pasajes: primero los que reúnen más términos distintos en una misma ventana
+function pasajes(r,max){
+  const A=220,h=r.h.sort((a,b)=>a[0]-b[0]),C=[];let j=0;
+  const cu=new Map();
+  for(let i=0;i<h.length;i++){
+    while(j<h.length&&h[j][1]-h[i][0]<=A*2||j===i){cu.set(h[j][2],(cu.get(h[j][2])||0)+1);j++}
+    C.push([-cu.size,h[i][0],h[j-1][1]]);
+    const n=cu.get(h[i][2])-1;n?cu.set(h[i][2],n):cu.delete(h[i][2]);
+  }
+  C.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const E=[];
+  for(const[,i,f]of C){if(E.every(([a,b])=>f+A<a||i-A>b))E.push([i,f]);if(E.length>=max)break}
+  const t=r.d.t;
+  return E.sort((a,b)=>a[0]-b[0]).map(([i,f])=>{
+    let a=Math.max(0,i-A/2),b=Math.min(t.length,Math.max(f,i+A)+A/2);
+    while(a&&!/\s/.test(t[a-1]))a--;while(b<t.length&&!/\s/.test(t[b]))b++;
+    let p=1;for(let k=t.indexOf('\f');k>-1&&k<i;k=t.indexOf('\f',k+1))p++;
+    let o='',z=a;for(const[x,y]of h){if(y<=z||x>=b)continue;const u=Math.max(x,z),v=Math.min(y,b);o+=esc(t.slice(z,u))+'<mark>'+esc(t.slice(u,v))+'</mark>';z=v}
+    return{p,fs:(r.d.fojas||[])[p-1]||'',html:o+esc(t.slice(z,b)),txt:t.slice(a,b).replace(/\s+/g,' ').trim()};
+  });
+}
+const fch=f=>f?f.split('-').reverse().join('-'):'sin fecha';
+const nom=d=>d.caratula||(d.inicio?d.inicio.slice(0,230)+'…':'Sin carátula publicada');
+const cita=(d,e)=>`${/^Corte/.test(d.documento)?d.documento+', en causa del ':''}${TN[d.tribunal]}, rol ${d.rol}, ${/^Corte/.test(d.documento)?'':d.documento.toLowerCase()+' de '+fch(d.fecha)}${d.caratula?`, "${d.caratula}"`:''}${e?`, pág. ${e.p}${e.fs?` (fs. ${e.fs})`:''}`:''}`.replace(/, ,/g,',');
+function pinta(){
+  const t0=performance.now(),{c,L}=buscar();
+  const filas=c?L:L.map(d=>({d,h:[]})),a=+$('y1').value||0,b=+$('y2').value||9999;
+  // por año, antes de aplicar el filtro de año
+  const Y=new Map();filas.forEach(({d})=>d.y&&Y.set(d.y,(Y.get(d.y)||0)+1));
+  const ys=D.map(d=>d.y).filter(Boolean),y0=Math.min(...ys),y9=Math.max(...ys),R=[];for(let y=y0;y<=y9;y++)R.push(y);
+  const mx=Math.max(1,...Y.values());
+  $('anios').innerHTML=R.map(y=>`<button type="button" data-y="${y}" class="${y<a||y>b?'off':''}" aria-label="${y}: ${Y.get(y)||0} documentos"><em>${Y.get(y)||''}</em><i style="height:${(Y.get(y)||0)/mx*80}%"></i></button>`).join('');
+  $('ejes').innerHTML=R.map(y=>`<span>${y}</span>`).join('');
+  cur=filas.filter(({d})=>d.y?d.y>=a&&d.y<=b:!a&&b===9999);
+  const o=$('ord').value,F=(p,q)=>(q.d.fecha||'').localeCompare(p.d.fecha||'');
+  cur.sort(o==='a'?(p,q)=>F(q,p):o==='f'||!c?F:(p,q)=>q.s-p.s);
+  $('cnt').textContent=`${cur.length.toLocaleString('es-CL')} ${cur.length===1?'documento':'documentos'}`+(falta?' hasta ahora':'');
+  $('res').innerHTML=cur.length?cur.slice(0,ver).map(r=>{
+    const d=r.d,k=d.i,todo=abiertos.has(k),P=r.ps=r.h.length?pasajes(r,todo?60:3):[];
+    const otros=(REL.get(d.tribunal+d.rol)||[]).filter(e=>e!==d),cs=otros.filter(e=>/^Corte/.test(e.documento)),ot=otros.filter(e=>!/^Corte/.test(e.documento));
+    const lk=e=>`<a href="${url(e.url_pdf)}" target="_blank" rel="noopener">${esc(e.documento)}</a>`;
+    return`<article><div class="m"><b>${esc(d.tribunal)} · ${esc(d.rol)}</b> · ${esc(d.documento)} · ${fch(d.fecha)}</div>
+<h2>${esc(nom(d))}</h2>
+<div class="m">${[d.materia||d.tipo,d.redactor&&'Redacción: '+d.redactor].filter(Boolean).map(esc).join(' · ')}${d.materia||d.tipo||d.redactor?' · ':''}<a href="${url(d.url_pdf)}" target="_blank" rel="noopener">Abrir PDF</a>${d.url&&d.url!==d.url_pdf?` · <a href="${url(d.url)}" target="_blank" rel="noopener">Expediente</a>`:''}${ot.length?' · '+ot.map(lk).join(' · '):''}</div>
+${cs.length?`<div class="cs">Esta causa llegó a tribunales superiores: ${cs.map(lk).join(' · ')}. Revise si el criterio se mantuvo.</div>`:''}
+${!d.n?'<div class="cs">Documento sin texto legible: solo se busca por sus datos.</div>':''}
+${P.map((e,n)=>`<div class="x"><a href="${url(d.url_pdf)}#page=${e.p}" target="_blank" rel="noopener">Pág. ${e.p}${e.fs?`<br>fs. ${esc(e.fs)}`:''}</a><p>…${e.html}…</p><button type="button" data-c="${k}" data-n="${n}">Copiar cita</button></div>`).join('')}
+${!todo&&P.length===3&&r.h.length>3?`<button type="button" class="mas" data-m="${k}">Ver más pasajes de esta sentencia</button>`:''}</article>`}).join('')+(cur.length>ver?`<button class="btn" type="button" id="sig">Ver más (quedan ${cur.length-ver})</button>`:'')
+  :`<p class="no">${falta?'Todavía sin coincidencias; falta cargar parte del texto.':'Sin resultados. Pruebe con un sinónimo usando <b>|</b>, quite comillas o algún filtro.'}</p>`;
+}
+const REL=new Map();
+const opc=(id,v,t)=>$(id).innerHTML=`<option value="">${t}</option>`+v.map(x=>`<option>${esc(x)}</option>`).join('');
+const cuenta=k=>{const m=new Map();D.forEach(d=>d[k]&&m.set(d[k],(m.get(d[k])||0)+1));return[...m].sort((a,b)=>b[1]-a[1])};
+const cajas=(id,k,ord)=>$(id).innerHTML=(ord?cuenta(k).sort():cuenta(k)).map(([v,n])=>`<label class="c"><input type="checkbox" checked value="${esc(v)}">${esc(ord?TN[v].replace(' Tribunal Ambiental',' (')+v+')':v)}<span>${n}</span></label>`).join('');
+async function carga(){
+  const r=await fetch('juris/indice.json');if(!r.ok)throw Error('indice '+r.status);const j=await r.json();
+  gen=j.generado;D=j.docs.map((d,i)=>Object.assign(d,{i,t:'',x:'',y:+(d.fecha||'').slice(0,4)||0,cab:norm([d.rol,d.caratula,d.materia,d.redactor].join(' '))}));
+  D.forEach(d=>{const k=d.tribunal+d.rol;REL.has(k)?REL.get(k).push(d):REL.set(k,[d])});
+  cajas('trib','tribunal',1);cajas('docu','documento');
+  for(const[id,k,t]of[['tipo','tipo','Todos'],['mat','materia','Todas'],['red','redactor','Todos']])opc(id,cuenta(k).map(x=>x[0]).sort((a,b)=>a.localeCompare(b,'es')),t);
+  const n2=D.filter(d=>d.tribunal==='2TA').length,f=gen.split('-').reverse().join('-');
+  $('pie').textContent=`Fuentes: portaljudicial1ta.cl, tribunalambiental.cl y 3ta.cl. Datos al ${f}. ${n2<100?`Del Segundo Tribunal hay solo ${n2} documentos: su listado oficial no permitió la descarga completa. `:''}Las sentencias escaneadas se leyeron con reconocimiento de texto y pueden tener errores. Verifique la cita en el PDF oficial antes de usarla.`;
+  pinta();let hechos=0;const cola=[...Array(j.trozos).keys()];
+  const uno=async()=>{while(cola.length){const n=cola.shift(),r=await fetch(`juris/texto-${n}.json`);if(!r.ok)throw Error('texto '+r.status);
+    for(const[i,t]of await r.json()){D[i].t=t;D[i].x=norm(t)}
+    hechos++;$('msg').textContent=`Cargando el texto de las sentencias: ${Math.round(hechos/j.trozos*100)}%`;if($('q').value.trim())pinta()}};
+  await Promise.all([uno(),uno(),uno()]);falta=0;$('msg').textContent='';pinta();
+}
+let tm;const pronto=()=>{clearTimeout(tm);tm=setTimeout(()=>{ver=20;abiertos.clear();pinta()},300)};
+const modo=c=>{caso=c;$('m0').setAttribute('aria-pressed',!c);$('m1').setAttribute('aria-pressed',c);$('h0').hidden=c;$('h1').hidden=!c;$('q').rows=c?4:1;$('q').placeholder=c?'ej: Proyecto inmobiliario que fraccionó su ingreso al SEIA y rellenó un humedal urbano sin contar con RCA':'ej: humedal elusión'};
+const msg=t=>{$('msg').textContent=t;setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},5000)};
+const copia=async(t,ok)=>{try{await navigator.clipboard.writeText(t);msg(ok)}catch{msg('El navegador no permitió copiar.')}};
+$('m0').onclick=()=>{modo(false);pronto()};$('m1').onclick=()=>{modo(true);pronto()};
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!caso){e.preventDefault();clearTimeout(tm);ver=20;pinta()}});
+for(const i of['q','par','y1','y2'])$(i).addEventListener('input',pronto);
+for(const i of['trib','docu','tipo','mat','red','ord'])$(i).addEventListener('change',()=>{ver=20;pinta()});
+$('lim').onclick=()=>{for(const i of['q','par','y1','y2','tipo','mat','red'])$(i).value='';document.querySelectorAll('.c input').forEach(i=>i.checked=true);ver=20;pinta()};
+$('cp').onclick=()=>{const c=v=>String(v??'').replace(/[\t\r\n\f]+/g,' ').replace(/^[=+@-]/,"'$&");
+  copia([['Tribunal','Rol','Documento','Fecha','Carátula','Tipo','Materia','Redacción','Pasaje','PDF'],...cur.map(r=>{const e=r.h.length?pasajes(r,1)[0]:null,d=r.d;return[d.tribunal,d.rol,d.documento,d.fecha,d.caratula,d.tipo,d.materia,d.redactor,e?`[pág. ${e.p}${e.fs?', fs. '+e.fs:''}] ${e.txt}`:'',d.url_pdf]})].map(f=>f.map(c).join('\t')).join('\n'),`${cur.length} filas copiadas: péguelas en Excel.`)};
+document.addEventListener('click',e=>{
+  const t=e.target,x=t.closest('[data-q]'),y=t.closest('[data-y]');
+  if(x){e.preventDefault();modo(false);$('q').value=x.dataset.q;ver=20;pinta()}
+  else if(y){const v=y.dataset.y,q=$('y1').value===v&&$('y2').value===v;$('y1').value=$('y2').value=q?'':v;ver=20;pinta()}
+  else if(t.id==='sig'){ver+=20;pinta()}
+  else if(t.dataset.m){abiertos.add(+t.dataset.m);pinta()}
+  else if(t.dataset.c){const r=cur.find(r=>r.d.i===+t.dataset.c),p=r.ps[+t.dataset.n];copia(`"…${p.txt}…"\n${cita(r.d,p)}. ${r.d.url_pdf}`,'Cita copiada.')}
+});
+if(matchMedia('(max-width:900px)').matches)$('fd').open=false;
+const hot=window.claude?.hot,ini=d=>{if(d?.q){modo(!!d.caso);$('q').value=d.q}carga().catch(e=>{$('cnt').textContent='No se pudieron cargar los datos';$('msg').textContent='Recargue la página. Detalle: '+e.message})};
+hot?.snapshot?.(()=>({q:$('q').value,caso}));hot?.ready?hot.ready(ini):ini(hot?.data);
+}
+</script></body></html>
