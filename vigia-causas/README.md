@@ -11,6 +11,11 @@ Corre en un computador en Chile porque el portal rechaza (403) las consultas des
 
 Requiere Chrome o Edge, el computador encendido, sin suspender, y la sesión de Windows iniciada.
 
+## Actualizar
+
+Extrae el ZIP nuevo y abre `ACTUALIZAR.bat`: conserva la configuración, envía un mensaje de prueba y muestra la respuesta
+de CallMeBot. "Aceptó" significa que recibió el pedido, no que WhatsApp lo entregó.
+
 ## Agregar otro número
 
 La persona activa CallMeBot desde su propio WhatsApp y obtiene su clave. Luego abre `AGREGAR-NUMERO.bat`, que también

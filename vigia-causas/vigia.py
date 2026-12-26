@@ -124,7 +124,8 @@ def cargar(navegador, url, diagnostico=None):
             if x.ok:
                 try:
                     cuerpo = x.json()
-                    datos += list(aplanar(cuerpo))
+                    if "nombre_titular" not in json.dumps(cuerpo):  # ministro de turno: no es de la causa
+                        datos += list(aplanar(cuerpo))
                 except Exception:
                     pass
             detalle.append({"url": x.url.split("?")[0], "estado": x.status, "contenido": cuerpo})
@@ -140,7 +141,7 @@ def cargar(navegador, url, diagnostico=None):
         if problemas:
             raise Falla(problemas[0])
         lineas = [re.sub(r"\s+", " ", l).strip() for l in texto.splitlines()]
-        lineas = [l for l in lineas if l and not RELATIVO.match(l)]
+        lineas = [l for l in lineas if l and not RELATIVO.match(l) and not l.startswith("Ministro/a de turno")]
         if len(lineas) < 5:
             raise Falla("la página llegó casi vacía")
         return {"texto": lineas, "datos": datos}
@@ -168,9 +169,15 @@ def comparar(navegador, url, previo):
     for parte in ("texto", "datos"):
         if len(otra[parte]) < len(previo[parte]) / 2:
             raise Falla("la página llegó incompleta")
+    nov, lectura = {}, {}
+    for parte in ("texto", "datos"):
+        nov[parte] = nuevos(previo[parte], ahora[parte], otra[parte])
+        # Lo que solo salió en una de las dos lecturas no se da por visto: se evalúa en la próxima revisión.
+        sin_confirmar = (collections.Counter(otra[parte]) - collections.Counter(previo[parte])
+                         - collections.Counter(nov[parte]))
+        lectura[parte] = list((collections.Counter(otra[parte]) - sin_confirmar).elements())
     # Lo visible es más legible; los datos internos cubren lo que quede en otra hoja de la tabla.
-    return otra, (nuevos(previo["texto"], ahora["texto"], otra["texto"])
-                  or nuevos(previo["datos"], ahora["datos"], otra["datos"]))
+    return lectura, nov["texto"] or nov["datos"]
 
 
 # --- WhatsApp (CallMeBot) ---
@@ -231,6 +238,11 @@ def enviar_a(destino, texto):
         raise Falla("no se pudo enviar el WhatsApp (%s %s)" % (type(e).__name__, getattr(e, "code", "")))
     if estado != 200 or re.search(r"invalid|error|not allowed", cuerpo, re.I):
         raise Falla("CallMeBot rechazó el mensaje (respuesta %s); revisa teléfono y clave" % estado)
+    # CallMeBot solo confirma que recibió el pedido, no que WhatsApp lo entregó: se anota lo que dijo.
+    dicho = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", cuerpo))
+    for secreto in (destino["clave"], destino["telefono"].lstrip("+")):
+        dicho = dicho.replace(secreto, "***")
+    log("CallMeBot aceptó el mensaje para %s: %s" % (oculto(destino["telefono"]), dicho.strip()[:300]))
 
 
 def mensaje_novedad(url, nov):
@@ -275,7 +287,7 @@ def revisar():
                 estado[url] = lectura
                 guardar(ESTADO, estado)
                 log("%s: %s" % (nombre(url), "primera lectura guardada" if previo is None
-                                else "%d novedades, aviso enviado" % len(nov) if nov else "sin cambios"))
+                                else "%d novedades, aviso aceptado por CallMeBot" % len(nov) if nov else "sin cambios"))
             except Falla as e:
                 fallas.append("%s: %s" % (nombre(url), e))
                 log("FALLA " + fallas[-1])
@@ -380,7 +392,7 @@ def configurar():
 
 def mensaje():
     enviar(leer(CONFIG, {}), "Prueba del vigía de causas: si lees esto, WhatsApp quedó listo.")
-    print("Mensaje de prueba enviado: confirma que llegó a tu WhatsApp.")
+    print("Confirma en tu teléfono que llegó: CallMeBot puede aceptar un mensaje y no entregarlo.")
     return 0
 
 
